@@ -1,3 +1,5 @@
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -11,10 +13,18 @@ app = FastAPI(
     version="0.1.0",
 )
 
+cors_origins_env = os.getenv("CORS_ORIGINS", "")
+frontend_url = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
+explicit_origins = [
+    origin.strip().rstrip("/")
+    for origin in [frontend_url, *cors_origins_env.split(",")]
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=explicit_origins if explicit_origins else ["*"],
+    allow_credentials=bool(explicit_origins),
     allow_methods=["*"],
     allow_headers=["*"],
 )

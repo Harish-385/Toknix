@@ -1,4 +1,14 @@
-const API_BASE = "/api/v1";
+const rawApiBase =
+  import.meta.env.VITE_API_BASE_URL ||
+  import.meta.env.VITE_API_URL ||
+  "";
+
+const normalizedRoot = rawApiBase.trim().replace(/\/+$/, "");
+const API_BASE = normalizedRoot
+  ? normalizedRoot.endsWith("/api/v1")
+    ? normalizedRoot
+    : `${normalizedRoot}/api/v1`
+  : "/api/v1";
 
 export interface ModelInfo {
   id: string;
